@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><title>The Mystery Box</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#549ce2 radial-gradient(#2356a84a 1px,transparent 1.3px) 0 0/4px 4px;color:#101012;font: bold 18px Arial,sans-serif;text-align:center}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse,#9de4ff77,transparent 68%,#1545b144);pointer-events:none}
+button{cursor:pointer;color:inherit;font:inherit;border:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:4px solid white;outline-offset:6px}
+#sound{position:fixed;right:18px;top:max(18px,env(safe-area-inset-top));background:white;border:3px solid;border-radius:50%;box-shadow:2px 3px;width:48px;height:48px;display:grid;place-items:center;z-index:5}
+#sound[aria-pressed=false] .waves,#sound[aria-pressed=true] .mute{display:none}
+#edges{position:fixed;inset:0;overflow:hidden;pointer-events:none}#edges svg{position:absolute;width:var(--w);filter:drop-shadow(2px 4px #12151e55);transform:rotate(var(--r))}
+main{position:relative;display:grid;place-items:center;min-height:100svh;padding:56px 0 38px}
+#stage{width:min(94vw,68svh,560px);container-type:inline-size}
+h1{margin:0;transform:rotate(-4deg);line-height:1}
+.kicker{background:black;color:white;display:inline-block;letter-spacing:.045em;font:1000 6cqw/1.2 'Arial Black',Arial,sans-serif;padding:1cqw 3cqw;transform:rotate(2deg)}
+#headline{display:block;margin:1cqw auto 0;background:#ffe600;width:fit-content;box-shadow:1cqw 1.2cqw black;padding:0 3cqw}
+#headline svg{display:block;width:74cqw;height:27cqw}
+#box{display:block;position:relative;background:none;padding:0;width:78%;margin:6cqw auto 5cqw}
+#present{display:block;width:100%;overflow:visible;animation:float 3s ease-in-out infinite}
+#lid{transform-origin:50% 42%}
+#inside{display:none}.open #inside{display:inline}
+#prize{font:normal 134px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;transform-box:fill-box;transform-origin:center;filter:drop-shadow(2px 4px 0 #30101e88)}
+.open #lid{opacity:0}.open #present{animation:none;transform:translateY(10%)}
+.open #box{margin-bottom:10cqw}
+#quip{margin:0 auto 18px;width:92%;background:white;transform:rotate(-1deg);padding:10px;box-shadow:4px 4px;font-size:clamp(16px,4.8cqw,22px)}
+#quip:empty,[hidden]{display:none!important}
+.action{background:#ffe600;border:3px solid #101012;border-radius:99px;padding:15px 32px;text-transform:uppercase;letter-spacing:.02em;box-shadow:4px 5px;font:1000 clamp(17px,5.3cqw,24px)/1.1 'Arial Black',Arial,sans-serif}
+.action:active{transform:translate(3px,4px);box-shadow:1px 1px}
+
+#final{width:min(90vw,470px);container-type:inline-size;animation:pop .5s both;outline:none}
+#poster{display:block;width:79%;margin:auto;filter:drop-shadow(2px 3px 0 #17294366)}
+#going{font:1000 6.2cqw/1.15 'Arial Black',Arial,sans-serif;letter-spacing:.025em;color:white;background:#101012;padding:1.5cqw 5cqw;width:fit-content;margin:2cqw auto 5cqw;box-shadow:3px 3px #ffe600}
+#tickets{display:grid;gap:4cqw}
+.ticket{display:grid;grid-template-columns:76% 24%;background:#fff9e9;border:2.5px solid #111;box-shadow:3px 4px #111;border-radius:3cqw;text-align:left;overflow:hidden}
+.ticket:first-child{transform:rotate(-1.2deg)}.ticket:last-child{transform:rotate(1deg)}
+.info{padding:3cqw 4cqw}
+.info header,.details{display:flex;align-items:center;justify-content:space-between}
+.info header,.stub small,.details small{font:900 3cqw/1.2 Arial,sans-serif;letter-spacing:.07em}
+.info header{border-bottom:1.5px solid;padding-bottom:1.5cqw}
+.info header span{background:black;color:white;padding:.5cqw 1.2cqw}
+.info strong{display:block;font:1000 6cqw/1.15 'Arial Black',Arial,sans-serif;letter-spacing:-.045em;margin:1.3cqw 0 .6cqw}
+.date{font-size:3.8cqw}
+.details{margin-top:2.3cqw;font-size:4.4cqw;line-height:1.1}
+.details small,.stub small{display:block}
+.stub{position:relative;background:#ffe600;border-left:2px dashed;display:grid;align-content:center;text-align:center}
+.stub:before,.stub:after{content:'';position:absolute;left:-2.6cqw;top:-3cqw;background:#549ce2;width:4.5cqw;height:4.5cqw;border:2px solid;border-radius:50%}
+.stub:after{top:auto;bottom:-3cqw}
+.stub b{font:1000 17cqw/1.12 'Arial Black',Arial,sans-serif;letter-spacing:-.05em}
+.stub svg{width:72%;margin:1cqw auto 0}
+#note{margin:5cqw auto 0;background:white;padding:3.5cqw 1cqw;box-shadow:3px 4px;border:2px solid;font-size:4.65cqw;line-height:1.3}
+#note strong{display:block}#note strong:nth-child(2){font-size:5.1cqw;margin:1.2cqw 0 2.5cqw}
+#note strong:last-child{font-size:3.6cqw}
+body:has(#final:not([hidden])) #edges{display:none}
+#again{margin-top:16px;background:black;color:white;padding:12px 22px;border-radius:30px;font-size:16px}
+i{position:fixed;top:-18px;width:10px;height:16px;pointer-events:none;animation:fall 2s linear forwards;z-index:4}
+@keyframes float{50%{transform:translateY(-3%) rotate(2deg)}}@keyframes pop{from{scale:.25;opacity:0}70%{scale:1.06}to{scale:1;opacity:1}}@keyframes fall{to{transform:translate(8vw,110vh) rotate(640deg)}}
+@media(max-aspect-ratio: 4/5){#edges svg{width:calc(var(--w)*1.6)}#edges svg:nth-child(n+5){display:none}#stage{width:min(93vw,60svh)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}i{display:none}}
+</style></head><body>
+<div id="edges" aria-hidden="true"></div>
+<button id="sound" aria-label="Sound" aria-pressed="true"><svg width="25" height="25" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><g fill="none" stroke="black" stroke-width="2.3" stroke-linecap="round"><path class="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></g></svg></button>
+<main><section id="stage"><h1 aria-live="polite"><span class="kicker" id="topline">MERRY CHRISTMAS,</span><span id="headline"><svg viewBox="0 0 360 130"><text id="nameplate" x="180" y="115" text-anchor="middle" font-family="Impact,Arial Black,Arial,sans-serif" font-weight="1000" font-size="131" textLength="339" lengthAdjust="spacingAndGlyphs" stroke="black" stroke-width="3">OLIVIA!</text></svg></span></h1>
+<button id="box" aria-label="Open the mystery box"><svg id="present" viewBox="0 0 360 305" aria-hidden="true">
+<defs><linearGradient id="gold"><stop stop-color="#f98b00"/><stop offset=".27" stop-color="#fff994"/><stop offset=".5" stop-color="#ffdb00"/><stop offset="1" stop-color="#ee8700"/></linearGradient>
+<linearGradient id="red" x2=".25" y2="1"><stop stop-color="#ff6046"/><stop offset="1" stop-color="#ec1433"/></linearGradient>
+<pattern id="dot" width="5" height="5" patternUnits="userSpaceOnUse"><circle fill="#240516" opacity=".25" cx="2" cy="2" r="1.1"/></pattern></defs>
+<defs><linearGradient id="inner" x2="0" y2="1"><stop stop-color="#bc1536"/><stop offset="1" stop-color="#420e25"/></linearGradient></defs>
+<ellipse cx="183" cy="285" rx="149" ry="13" opacity=".22"/>
+<g stroke="#141015" stroke-width="5" stroke-linejoin="round" transform="rotate(4 180 170)">
+<g id="inside">
+<path fill="#ff7863" d="M47 121L132 76L315 85L230 130Z"/>
+<path fill="url(#inner)" stroke-width="3" d="M66 117L134 84L295 92L228 125Z"/>
+<path fill="#72102c" stroke-width="3" d="M66 117L134 84V121Z"/>
+<path fill="none" stroke="#ffb098" stroke-width="2" d="M136 80L293 88M65 116L130 81"/>
+<path fill="none" stroke="#141015" stroke-width="4" stroke-linecap="round" d="M82 70l-15-15M98 58l-5-20M261 59l11-19M275 69l19-9"/>
+<path fill="#ffe600" stroke-width="3" d="M48 69l5 13 13 4-13 4-5 13-5-13-13-4 13-4ZM298 21l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z"/>
+<g transform="rotate(-10 177 90)" stroke="none"><text id="prize" x="177" y="137" text-anchor="middle"></text></g>
+</g>
+<path fill="url(#red)" d="M47 121l183 9v153L47 267Z"/><path fill="#b00735" d="M230 130L315 85V243L230 283Z"/>
+<path fill="url(#gold)" d="M117 125l44 2v150l-44-4zM260 114L288 99V256L260 269Z"/>
+<path fill="url(#dot)" stroke="none" d="M47 121L230 130L315 85V243L230 283L47 267Z"/>
+<g id="lid"><path fill="#ff6856" d="M32 91l94-28 201 16-99 35Z"/><path fill="url(#red)" d="M32 91l196 18v48L32 139Z"/><path fill="#cf0028" d="M228 109l99-30v46l-99 32Z"/>
+<path fill="url(#gold)" d="M110 98l96-29 43 4-91 30v47l-48-4ZM263 99L68 81l34-11 195 18v46l-34 12Z"/>
+<path fill="url(#gold)" d="M174 80Q55 92 61 38C65-5 143 12 174 80ZM173 80C196 3 276-16 282 28Q290 77 173 80Z"/>
+<path fill="#de6507" d="M160 74Q70 75 79 47Q94 24 160 74M189 71Q255 14 265 40Q268 55 189 71Z"/>
+<path fill="url(#gold)" d="M155 68Q170 50 192 63L198 85Q178 98 153 89Z"/>
+<path fill="url(#dot)" stroke="none" d="M32 91l196 18 99-30v46l-99 32L32 139Z"/></g>
+<g transform="rotate(-14 144 207)"><circle cx="144" cy="207" r="44" fill="#fff9e7"/><text x="144" y="232" text-anchor="middle" font-size="71" font-weight="1000" stroke-width="2">?</text></g></g></svg></button>
+<p id="quip" aria-live="polite"></p><button class="action" id="tap">Open the box</button></section>
+<section hidden id="final" tabindex="-1"><svg id="poster" viewBox="152 88 447 241" role="img" aria-label="Dropout Improv 2027"><clipPath id="mark"><path d="M156 162L584 132L594 273L165 302Z M454 281L547 284L548 324L455 321Z"/></clipPath><image href="surprise.jpg" width="750" height="422" clip-path="url(#mark)"/><text x="173" y="146" transform="rotate(-1.5 173 146)" fill="white" font-family="Arial Black,Arial,sans-serif" font-size="58" font-weight="1000" textLength="298" lengthAdjust="spacingAndGlyphs">:DROPOUT</text></svg>
+<h2 id="going">YOU'RE GOING</h2><div id="tickets"></div>
+<div id="note"><strong>Seat 7 goes to whoever you choose.</strong><strong>Merry Christmas.<br>Love, Mom and Dad</strong><strong>Dad has the real tickets. These are for showing off.</strong></div><button id="again">Play again</button></section></main>
+<script>
+const $=id=>document.getElementById(id);
+const art=[
+['305 0 239 159','M310 0H475L461 78Q559 76 533 137Q491 149 466 125Q428 186 384 122Q326 166 315 127Q310 98 382 83L360 0Z','left:-3%;top:-1%',21,-10],
+['970 0 290 171','M980 0H1250L1170 94L1117 158L1101 149L1128 100Q1010 160 980 0Z','right:-3%;top:-3%',22,4],
+['0 448 280 396','M1 558L57 539Q65 488 119 474Q151 423 159 507L220 527L206 565L253 583L267 687L164 779L206 844H0Z','left:-4%;bottom:-5%',20,5],
+['1180 430 320 232','M1500 574Q1347 378 1211 466Q1155 519 1263 588L1286 583L1240 509Q1281 439 1447 636L1500 655Z','right:-4%;bottom:-1%',24,-9],
+['82 245 222 233','M101 352a101 112 0 1 0 202 0a101 112 0 1 0-202 0','left:-7%;top:31%',19,0],
+['1180 50 320 429','M1180 351Q1187 276 1254 271L1301 270L1425 82L1416 61L1455 52L1498 98L1466 135L1441 129L1311 332Q1320 400 1260 417L1212 472L1182 461Z','right:-2%;top:21%',20,6],
+['905 615 378 229','M980 702L1203 616L1260 744L1195 844H1043Z','right:13%;bottom:-7%',19,10],
+['53 0 243 85','M76 0H280Q204 155 76 0','left:21%;top:-1%',14,6]
+];for(let [v,d,s,w,r] of art){let n=$('edges').childElementCount;$('edges').insertAdjacentHTML('beforeend','<svg viewBox="'+v+'" style="'+s+';--w:'+w+'vw;--r:'+r+'deg"><clipPath id="c'+n+'"><path d="'+d+'"/></clipPath><image href="surprise.jpg" width="1500" height="844" clip-path="url(#c'+n+')"/></svg>')}
+for(let seat of [5,7])$('tickets').insertAdjacentHTML('beforeend','<article class="ticket"><div class="info"><header><span>:DROPOUT IMPROV</span> DETROIT, MI</header><strong>Fisher Theatre</strong><div class="date">Sun, Apr 25, 2027 &nbsp;•&nbsp; 7:00 PM</div><div class="details"><div><small>SECTION</small>Main Left</div><div><small>ROW</small>O</div><div><small>ADMIT</small>One</div></div></div><div class="stub"><small>SEAT</small><b>'+seat+'</b><svg viewBox="0 0 100 18" aria-hidden="true"><path fill="none" stroke="black" stroke-width="3" d="M0 9H100" stroke-dasharray="3 4"/><path d="M50 0l3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1Z" stroke="#ffe600" stroke-width="2"/></svg></div></article>');
+let ctx,enabled=true,round=0,busy=false;
+function play(notes){if(!enabled)return;try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();notes.forEach((hz,i)=>{let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.115;o.type=i%2?'sine':'triangle';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.19,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.37);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.4)})}catch{}}
+$('sound').onclick=()=>{enabled=!enabled;$('sound').setAttribute('aria-pressed',enabled);if(!enabled)ctx?.suspend();else play([660,880])};
+const steps=[['MERRY CHRISTMAS,','OLIVIA!','','','Open the box'],['YOU WON','A DUCK!','🦆','The duck has requested a recount.','Count the duck'],['NEW RULE','TWO DUCKS!','🦆🦆','That’s one too many ducks. The judges will accept a bribe.','Offer a banana'],['HANG ON…','RING RING','🍌','Olivia, your banana is ringing.','Answer the banana'],['IT’S THE DUCKS','QUACK!','🦆','They want to go swimming, or else!','Offer the bathtub'],['THE DUCKS SAY','NO DEAL!','🛁','They’re asking for bubbles. Quick, grab your gift before they ask for towels.','Claim your gift']];
+function draw(){let [top,title,p,q,a]=steps[round];$('topline').textContent=top;$('nameplate').textContent=title;$('prize').textContent=p;$('prize').style.fontSize=round===2?'86px':'';$('stage').classList.toggle('open',round>0);$('quip').textContent=q;$('tap').textContent=a}
+function next(){if(busy)return;busy=true;play([[392,523,659,196,147],[330,220,330,220],[523,659,784,1047],[880,660,880,660],[349,294,349,294,220],[392,523,659,784,659,784,1047,1319,1568,2093]][round]);let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(motion)$('box').animate([{transform:'rotate(0)'},{transform:'rotate(-8deg)'},{transform:'rotate(9deg)'},{transform:'scale(.85)'},{transform:'scale(1)'}],350);
+setTimeout(()=>{busy=false;round++;if(round<steps.length){draw();if(motion)$('prize').animate([{transform:'translateY(60%) scale(.2)'},{transform:'translateY(-32%) scale(1.1)'},{transform:'rotate(-12deg)'}],450);return}
+$('stage').hidden=true;$('final').hidden=false;$('final').focus({preventScroll:true});scrollTo(0,0);
+if(motion)for(let j=0;j<85;j++){let b=document.createElement('i');b.style.cssText='left:'+Math.random()*98+'%;background:'+['#ffe400','#ff3b52','#fff','#19191a','#22f5aa'][j%5]+';animation-delay:'+Math.random()+'s';document.body.append(b);setTimeout(()=>b.remove(),3200)}
+},motion?330:0)}
+$('tap').onclick=$('box').onclick=next;$('again').onclick=()=>{round=0;draw();$('final').hidden=true;$('stage').hidden=false;$('box').focus({preventScroll:true});scrollTo(0,0)}
+</script></body></html>
