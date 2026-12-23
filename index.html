@@ -53,9 +53,21 @@ i{position:fixed;top:-18px;width:10px;height:16px;pointer-events:none;animation:
 @keyframes float{50%{transform:translateY(-3%) rotate(2deg)}}@keyframes pop{from{scale:.25;opacity:0}70%{scale:1.06}to{scale:1;opacity:1}}@keyframes fall{to{transform:translate(8vw,110vh) rotate(640deg)}}
 @media(max-aspect-ratio: 4/5){#edges svg{width:calc(var(--w)*1.6)}#edges svg:nth-child(n+5){display:none}#stage{width:min(93vw,60svh)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}i{display:none}}
+
+#testSound,#soundStatus{background:white;border:2px solid #111;box-shadow:2px 3px #111;padding:9px 13px;font:bold 15px Arial;border-radius:24px;position:fixed;z-index:6;top:max(15px,env(safe-area-inset-top));right:76px}
+#sound{top:max(11px,env(safe-area-inset-top))}
+#soundStatus{top:70px;right:14px;max-width:88vw;border-radius:8px;pointer-events:none}
+main{padding-top:76px}
 </style></head><body>
 <div id="edges" aria-hidden="true"></div>
-<button id="sound" aria-label="Sound" aria-pressed="true"><svg width="25" height="25" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><g fill="none" stroke="black" stroke-width="2.3" stroke-linecap="round"><path class="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></g></svg></button>
+<button id="testSound">Test sound</button><div id="soundStatus" role="status" hidden></div><button id="sound" aria-label="Sound" aria-pressed="true"><svg width="25" height="25" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><g fill="none" stroke="black" stroke-width="2.3" stroke-linecap="round"><path class="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></g></svg></button>
+<audio preload="auto" playsinline id="bell0" src="bell0.wav"></audio>
+<audio preload="auto" playsinline id="bell1" src="bell1.wav"></audio>
+<audio preload="auto" playsinline id="bell2" src="bell2.wav"></audio>
+<audio preload="auto" playsinline id="bell3" src="bell3.wav"></audio>
+<audio preload="auto" playsinline id="bell4" src="bell4.wav"></audio>
+<audio preload="auto" playsinline id="bell5" src="bell5.wav"></audio>
+<audio preload="auto" playsinline id="bell6" src="bell6.wav"></audio>
 <main><section id="stage"><h1 aria-live="polite"><span class="kicker" id="topline">MERRY CHRISTMAS,</span><span id="headline"><svg viewBox="0 0 360 130"><text id="nameplate" x="180" y="115" text-anchor="middle" font-family="Impact,Arial Black,Arial,sans-serif" font-weight="1000" font-size="131" textLength="339" lengthAdjust="spacingAndGlyphs" stroke="black" stroke-width="3">OLIVIA!</text></svg></span></h1>
 <button id="box" aria-label="Open the mystery box"><svg id="present" viewBox="0 0 360 305" aria-hidden="true">
 <defs><linearGradient id="gold"><stop stop-color="#f98b00"/><stop offset=".27" stop-color="#fff994"/><stop offset=".5" stop-color="#ffdb00"/><stop offset="1" stop-color="#ee8700"/></linearGradient>
@@ -100,68 +112,70 @@ const art=[
 ['53 0 243 85','M76 0H280Q204 155 76 0','left:21%;top:-1%',14,6]
 ];for(let [v,d,s,w,r] of art){let n=$('edges').childElementCount;$('edges').insertAdjacentHTML('beforeend','<svg viewBox="'+v+'" style="'+s+';--w:'+w+'vw;--r:'+r+'deg"><clipPath id="c'+n+'"><path d="'+d+'"/></clipPath><image href="surprise.jpg" width="1500" height="844" clip-path="url(#c'+n+')"/></svg>')}
 for(let seat of [5,7])$('tickets').insertAdjacentHTML('beforeend','<article class="ticket"><div class="info"><header><span>:DROPOUT IMPROV</span> DETROIT, MI</header><strong>Fisher Theatre</strong><div class="date">Sun, Apr 25, 2027 &nbsp;•&nbsp; 7:00 PM</div><div class="details"><div><small>SECTION</small>Main Left</div><div><small>ROW</small>O</div><div><small>ADMIT</small>One</div></div></div><div class="stub"><small>SEAT</small><b>'+seat+'</b><svg viewBox="0 0 100 18" aria-hidden="true"><path fill="none" stroke="black" stroke-width="3" d="M0 9H100" stroke-dasharray="3 4"/><path d="M50 0l3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1Z" stroke="#ffe600" stroke-width="2"/></svg></div></article>');
-let ctx,player,enabled=true,round=0,busy=false,serial=0;
-const clips=new Map();
-function clip(notes){
- const key=notes.join(',');
- if(clips.has(key))return clips.get(key);
- const rate=24000,n=Math.ceil(((notes.length-1)*.115+.4)*rate);
- const buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
- function tag(i,s){for(let j=0;j<s.length;j++)v.setUint8(i+j,s.charCodeAt(j))}
- tag(0,'RIFF');v.setUint32(4,36+n*2,true);tag(8,'WAVEfmt ');
- v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
- v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);
- v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,n*2,true);
- const mix=new Float32Array(n);
- notes.forEach((hz,i)=>{
-  let offset=Math.round(rate*i*.115);
-  for(let j=0;j<rate*.4;j++){
-   const t=j/rate,s=Math.sin(2*Math.PI*hz*t);
-   mix[offset+j]+=(i%2?s:2*Math.asin(s)/Math.PI)*Math.min(1,t/.012)*Math.exp(-13*t)*Math.min(1,(.4-t)*50);
-  }
- });
- for(let j=0;j<n;j++)v.setInt16(44+2*j,Math.round(mix[j]*19000),true);
- const url=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
- clips.set(key,url);return url;
+let player,enabled=true,round=0,busy=false,serial=0,noticeTimer,ctx;
+const tunes=[[392,523,659,196,147],[330,220,330,220],[523,659,784,1047],[880,660,880,660],[349,294,349,294,220],[392,523,659,784,659,784,1047,1319,1568,2093]];
+function notice(s){
+ clearTimeout(noticeTimer);
+ $('soundStatus').hidden=false;
+ $('soundStatus').textContent=s;
+ noticeTimer=setTimeout(()=>$('soundStatus').hidden=true,3500)
 }
 function soundState(on){
  enabled=on;$('sound').setAttribute('aria-pressed',String(on));
 }
-async function play(notes){
- if(!enabled)return;
- const id=++serial;
- try{
-  player??=new Audio();
-  player.pause();player.src=clip(notes);
-  await player.play();
- }catch{
-  if(!enabled||id!==serial)return;
-  try{
-   if(!ctx||ctx.state==='closed')ctx=new (window.AudioContext||window.webkitAudioContext)();
-   if(ctx.state!=='running')await ctx.resume();
-   if(!enabled||id!==serial)return;
-   notes.forEach((hz,i)=>{
-    const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.115;
-    o.frequency.value=hz;g.gain.setValueAtTime(.001,t);
-    g.gain.exponentialRampToValueAtTime(.31,t+.012);
-    g.gain.exponentialRampToValueAtTime(.001,t+.37);
-    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.4)
-   });
-  }catch{if(id===serial)soundState(false)}
- }
+function stopAudio(){
+ serial++;
+ if(player)player.pause();
+ if(ctx){ctx.close().catch(()=>{});ctx=null}
 }
+function play(i){
+ if(!enabled)return;
+ stopAudio();
+ const token=serial;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+ const el=player=$('bell'+i);
+ let started=false,retried=false;
+ function fallback(){
+  if(token!==serial||started||retried)return;
+  retried=true;el.pause();
+  const fail=()=>{if(token===serial){soundState(false);notice('Sound blocked. Tap Test sound to retry.')}};
+  try{
+   const c=ctx=new (window.AudioContext||window.webkitAudioContext)();
+   c.resume().then(()=>{
+    if(token!==serial)return;
+    (tunes[i]||tunes[5]).forEach((hz,j)=>{
+     const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+j*.115;
+     o.frequency.value=hz;g.gain.setValueAtTime(.001,t);
+     g.gain.exponentialRampToValueAtTime(.32,t+.012);
+     g.gain.exponentialRampToValueAtTime(.001,t+.37);
+     o.connect(g).connect(c.destination);o.start(t);o.stop(t+.4)
+    });
+   }).catch(fail);
+   setTimeout(()=>{if(c.state!=='running')fail()},1200)
+  }catch{fail()}
+ }
+ el.onplaying=()=>{if(token===serial&&!retried){started=true;if(i===6)notice('Playing chimes. Adjust media volume now.')}};
+ el.onerror=fallback;
+ try{
+  el.muted=false;
+  if(el.error)el.load();
+  if(el.currentTime)el.currentTime=0;
+  el.play()?.catch(fallback);
+  setTimeout(fallback,1500)
+ }catch{fallback()}
+}
+$('testSound').onclick=()=>{soundState(true);play(6)};
 $('sound').onclick=()=>{
  soundState(!enabled);
- if(enabled)play([660,880]);
- else{serial++;player?.pause();if(ctx){ctx.close().catch(()=>{});ctx=null}}
+ if(enabled)play(6);else{stopAudio();notice('Sound off')}
 };
 const steps=[['MERRY CHRISTMAS,','OLIVIA!','','','Open the box'],['YOU WON','A DUCK!','🦆','The duck has requested a recount.','Count the duck'],['NEW RULE','TWO DUCKS!','🦆🦆','That’s one too many ducks. The judges will accept a bribe.','Offer a banana'],['HANG ON…','RING RING','🍌','Olivia, your banana is ringing.','Answer the banana'],['IT’S THE DUCKS','QUACK!','🦆','They want to go swimming, or else!','Offer the bathtub'],['THE DUCKS SAY','NO DEAL!','🛁','They’re asking for bubbles. Quick, grab your gift before they ask for towels.','Claim your gift']];
 function draw(){let [top,title,p,q,a]=steps[round];$('topline').textContent=top;$('nameplate').textContent=title;$('prize').textContent=p;$('prize').style.fontSize=round===2?'86px':'';$('stage').classList.toggle('open',round>0);$('quip').textContent=q;$('tap').textContent=a}
-function next(){if(busy)return;busy=true;play([[392,523,659,196,147],[330,220,330,220],[523,659,784,1047],[880,660,880,660],[349,294,349,294,220],[392,523,659,784,659,784,1047,1319,1568,2093]][round]);let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function next(){if(busy)return;$('testSound').hidden=true;$('soundStatus').hidden=true;busy=true;play(round);let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(motion)$('box').animate([{transform:'rotate(0)'},{transform:'rotate(-8deg)'},{transform:'rotate(9deg)'},{transform:'scale(.85)'},{transform:'scale(1)'}],350);
 setTimeout(()=>{busy=false;round++;if(round<steps.length){draw();if(motion)$('prize').animate([{transform:'translateY(60%) scale(.2)'},{transform:'translateY(-32%) scale(1.1)'},{transform:'rotate(-12deg)'}],450);return}
 $('stage').hidden=true;$('final').hidden=false;$('final').focus({preventScroll:true});scrollTo(0,0);
 if(motion)for(let j=0;j<85;j++){let b=document.createElement('i');b.style.cssText='left:'+Math.random()*98+'%;background:'+['#ffe400','#ff3b52','#fff','#19191a','#22f5aa'][j%5]+';animation-delay:'+Math.random()+'s';document.body.append(b);setTimeout(()=>b.remove(),3200)}
 },motion?330:0)}
-$('tap').onclick=$('box').onclick=next;$('again').onclick=()=>{round=0;draw();$('final').hidden=true;$('stage').hidden=false;$('box').focus({preventScroll:true});scrollTo(0,0)}
+$('tap').onclick=$('box').onclick=next;$('again').onclick=()=>{$('testSound').hidden=false;round=0;draw();$('final').hidden=true;$('stage').hidden=false;$('box').focus({preventScroll:true});scrollTo(0,0)}
 </script></body></html>
